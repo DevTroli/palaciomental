@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Status | Palácio Mental</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <style>
+    :root { color-scheme: light; --ink:#302b34; --purple:#48335c; --green:#176d49; --cream:#f7f4ee; --paper:#fffdfa; --muted:#6b626f; --line:#e6e0d9; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--cream); color:var(--ink); font-family:system-ui,-apple-system,sans-serif; line-height:1.5; }
+    .wrap { width:min(1200px, calc(100% - 3rem)); margin:auto; }
+    .topbar { background:var(--paper); border-bottom:1px solid var(--line); }
+    .topbar-inner { min-height:78px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem 1rem; padding:.5rem 0; }
+    .brand { display:flex; align-items:center; gap:.75rem; color:var(--ink); text-decoration:none; font-weight:750; }
+    .brand img { width:42px; height:42px; object-fit:contain; border-radius:10px; }
+    .top-label { color:var(--muted); font-size:.82rem; font-weight:650; } .global-status-link { color:var(--purple); font-size:.82rem; font-weight:700; }
+    main { padding:3rem 0 5rem; }
+    .eyebrow { margin:0 0 .55rem; color:#685676; text-transform:uppercase; font-size:.72rem; font-weight:800; letter-spacing:.12em; }
+    .page-header { display:flex; align-items:end; justify-content:space-between; gap:1rem; margin-bottom:1.8rem; }
+    h1,h2,h3,p { margin-top:0; } h1 { font-size:clamp(2rem,4vw,3rem); letter-spacing:-.045em; line-height:1.12; margin-bottom:.55rem; }
+    .intro { color:var(--muted); margin:0; } .period { color:var(--muted); font-size:.85rem; white-space:nowrap; }
+    .overview { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2rem; align-items:center; padding:2rem 2.2rem; border-radius:20px; color:#fff; background:var(--purple); }
+    .overview .eyebrow { color:#e2d6eb; } .overview h2 { font-size:clamp(1.4rem,3vw,2rem); letter-spacing:-.03em; line-height:1.2; margin:0 0 .5rem; }
+    .overview p:last-child { color:#e7dfeb; margin:0; } .overview-side { display:flex; align-items:center; gap:.8rem; border-left:1px solid #ffffff45; padding-left:2rem; }
+    .overview-side strong { font-size:2rem; line-height:1; } .overview-side span { color:#eee8f2; font-size:.8rem; max-width:7rem; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(270px,1fr); align-items:start; gap:1.3rem; margin-top:2rem; }
+    .panel { background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:1.65rem; min-width:0; }
+    .panel-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:.65rem; margin-bottom:1.3rem; min-width:0; }
+    .panel-head > div { min-width:0; flex:1 1 11rem; }
+    .panel-head h2 { font-size:1.2rem; letter-spacing:-.02em; margin:0; overflow-wrap:anywhere; } .panel-head p { font-size:.83rem; color:var(--muted); margin:.25rem 0 0; }
+    .count { border-radius:999px; background:#eee8f2; color:var(--purple); padding:.25rem .6rem; font-size:.75rem; font-weight:750; white-space:nowrap; }
+    .journey { padding:1.25rem 0; border-top:1px solid var(--line); }
+    .journey-head { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; }
+    .journey h3 { font-size:1rem; margin:0; } .badge { font-size:.75rem; font-weight:750; padding:.25rem .65rem; border-radius:999px; max-width:100%; overflow-wrap:anywhere; }
+    .badge.funcionando { background:#e4f2eb; color:#17613f; } .badge.falha { background:#faeae7; color:#9c3026; } .badge.recuperando { background:#fff1d9; color:#805000; } .badge.sem_coleta { background:#efedf0; color:#5e5662; }
+    .history { display:grid; grid-template-columns:repeat(var(--history-days,30),minmax(0,1fr)); gap:4px; margin:1rem 0 .4rem; }
+    .day { display:block; width:100%; height:24px; padding:0; border:0; cursor:pointer; border-radius:3px; background:#c0bbc1; transition:transform .16s ease, box-shadow .16s ease; } .day.funcionando { background:#238b60; } .day.falha { background:#b34238; } .day.recuperado { background:#72568b; } .day.parcial { background:#bc7a1d; }
+    .day:hover,.day:focus-visible,.day[aria-pressed="true"] { transform:translateY(-3px); box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--purple); outline:0; }
+    .day-detail { min-height:1.3em; margin:.6rem 0 0; color:var(--purple); font-size:.76rem; font-weight:650; }
+    .history-help { display:none; margin:.75rem 0 0; color:var(--muted); font-size:.73rem; }
+    .history-meta { display:flex; justify-content:space-between; gap:1rem; color:var(--muted); font-size:.73rem; }
+    .journey-meta { margin:.8rem 0 0; color:var(--muted); font-size:.78rem; }
+    a:focus-visible { outline:3px solid #238b60; outline-offset:3px; }
+    .legend { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.35rem .75rem; color:var(--muted); font-size:.7rem; margin:0 0 .55rem; }
+    .legend-notes { display:grid; gap:.2rem; list-style:none; padding:0; margin:0 0 1rem; color:var(--muted); font-size:.75rem; }
+    .legend span { display:inline-flex; align-items:center; gap:.25rem; white-space:nowrap; } .legend .dot { flex:none; } .dot { width:.55rem; height:.55rem; border-radius:50%; background:#c0bbc1; }
+    .dot.good { background:#238b60; } .dot.bad { background:#b34238; } .dot.recovered { background:#72568b; } .dot.partial { background:#bc7a1d; }
+    .incident-tabs, .incident-pages { display:flex; flex-wrap:wrap; gap:.5rem; }
+    .incident-tabs button, .incident-pages button { font:inherit; font-size:.8rem; color:var(--purple); background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:.55rem .65rem; cursor:pointer; }
+    .overview.tenant-branded { background:var(--tenant-status-primary); color:var(--tenant-status-primary-text); }
+    .overview.tenant-branded :is(.eyebrow, p:last-child, .overview-side span) { color:inherit; }
+    .overview.tenant-branded .overview-side { border-color:currentColor; }
+    .incident-tabs.has-tenant-accent [aria-selected="true"] { background:var(--tenant-status-accent); color:var(--tenant-status-accent-text); border-color:currentColor; font-weight:750; }
+    .incident-tabs [aria-selected="true"] { background:var(--purple); color:#fff; }
+    .incident-tabs button:focus-visible, .incident-pages button:focus-visible { outline:2px solid var(--purple); outline-offset:2px; }
+    .incident-pages { margin-top:1rem; align-items:center; justify-content:space-between; }
+    .incident { margin-top:.8rem; padding:1rem; border:1px solid #ecd8d3; border-left:3px solid #b34238; border-radius:12px; background:#fffaf8; overflow-wrap:anywhere; }
+    .incident.resolved { border-color:var(--line); border-left-color:#238b60; background:#fbfdfb; }
+    .incident h3 { font-size:1rem; margin:.65rem 0 .8rem; } .incident dl { margin:0; display:grid; gap:.5rem; }
+    .incident dl div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.15rem .75rem; font-size:.8rem; }
+    .incident dt { color:var(--muted); } .incident dd { margin:0; font-weight:650; }
+    .incident-state { display:inline-block; max-width:100%; overflow-wrap:anywhere; color:#9c3026; background:#faeae7; border-radius:999px; padding:.25rem .6rem; font-weight:750; font-size:.72rem; } .incident-state.resolved { color:var(--green); background:#e4f2eb; }
+    .incident-explanation { color:var(--muted); font-size:.78rem; margin:.65rem 0 0; }
+    .empty { border-top:1px solid var(--line); padding-top:1rem; color:var(--muted); font-size:.9rem; }
+    .footnote { color:var(--muted); font-size:.77rem; margin:1.5rem 0 0; } [hidden] { display:none !important; }
+    @media (max-width:760px) { .wrap { width:min(100% - 2rem, 1200px); } main { padding-top:2rem; } .page-header { align-items:start; flex-direction:column; gap:.35rem; } .overview { grid-template-columns:1fr; gap:1.2rem; padding:1.5rem; } .overview-side { border:0; border-top:1px solid #ffffff45; padding:1rem 0 0; } .layout { grid-template-columns:1fr; } .panel { padding:1.2rem; } .topbar-inner { min-height:68px; } }
+    @media (max-width:900px), (pointer:coarse) { .history-help { display:block; } .history { grid-template-columns:repeat(var(--history-days,30),28px); gap:4px; overflow-x:auto; padding:5px 4px 7px; scroll-snap-type:x proximity; } .day { height:32px; scroll-snap-align:nearest; } }
+    @media (max-width:360px) { .top-label { font-size:.72rem; } }
+    @media (prefers-reduced-motion:reduce) { .day { transition:none; } .day:hover,.day:focus-visible,.day[aria-pressed="true"] { transform:none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar"><div class="wrap topbar-inner"><a class="brand" href="https://palaciomental.com.br/"><img src="/palacio-logo.png" alt=""><span>Palácio Mental</span></a><span class="top-label">Status do serviço</span><a class="global-status-link" id="global-status-link" href="/status" hidden>Status do Palácio Mental</a></div></header>
+  <main class="wrap">
+    <div class="page-header"><div><p class="eyebrow" id="page-eyebrow">Central de status</p><h1 id="page-title">Como está o Palácio Mental</h1><p class="intro" id="page-intro">Acompanhe a disponibilidade dos principais acessos.</p></div><span class="period">Histórico de até 30 dias</span></div>
+    <section class="overview" aria-labelledby="overview-title" aria-live="polite">
+      <div><p class="eyebrow">Visão geral</p><h2 id="overview-title">Consultando o status...</h2><p id="summary">Aguarde um instante.</p></div>
+      <div class="overview-side" id="overview-side" hidden><strong id="overview-count"></strong><span>acessos com coleta recente</span></div>
+    </section>
+    <div class="layout" id="content" hidden>
+      <section class="panel" aria-labelledby="journeys-title"><div class="panel-head"><div><h2 id="journeys-title">Disponibilidade</h2><p>Selo: agora · blocos: histórico diário</p></div><span class="count" id="history-count">Até 30 dias</span></div><div class="legend" aria-label="Legenda do histórico"><span><i class="dot good" aria-hidden="true"></i>Normal</span><span><i class="dot bad" aria-hidden="true"></i>Falha</span><span><i class="dot recovered" aria-hidden="true"></i>Recuperado</span><span><i class="dot partial" aria-hidden="true"></i>Incompleto</span><span><i class="dot" aria-hidden="true"></i>Sem dados</span></div><ul class="legend-notes"><li>Verificações a cada 15 minutos.</li><li>O histórico preserva falhas anteriores, mesmo após a recuperação.</li><li>Incompleto: faltaram verificações previstas para o dia.</li></ul><div id="journeys"></div></section>
+      <section class="panel" aria-labelledby="incidents-title"><div class="panel-head"><div><h2 id="incidents-title">Incidentes</h2><p>Últimos 30 dias e incidentes abertos</p></div><span class="count" id="incidents-count"></span></div><div class="incident-tabs" role="tablist" aria-label="Estado do incidente">
+        <button type="button" id="incident-open" role="tab" aria-controls="incidents-open" aria-selected="true">Abertos</button>
+        <button type="button" id="incident-recovered" role="tab" aria-controls="incidents-recovered" aria-selected="false" tabindex="-1">Recuperados</button>
+      </div>
+      <div id="incidents-open" role="tabpanel" aria-labelledby="incident-open" tabindex="0"></div>
+      <div id="incidents-recovered" role="tabpanel" aria-labelledby="incident-recovered" tabindex="0" hidden></div></section>
+    </div>
+    <p class="footnote">Horários no fuso do seu navegador. Dias do histórico no horário de Brasília.</p>
+    <noscript>Ative o JavaScript para consultar o status.</noscript>
+  </main>
+  <script>
+    const dateTime = value => value ? new Date(value).toLocaleString('pt-BR', { dateStyle:'short', timeStyle:'short' }) : 'Ainda não verificado';
+    const labels = { funcionando:'Agora normal', falha:'Falha agora', parcial:'Incompleto', sem_coleta:'Sem dados recentes' };
+    const node = (tag, text, className) => { const element = document.createElement(tag); element.textContent = text; if (className) element.className = className; return element; };
+    const incidentTabs = Array.from(document.querySelectorAll('.incident-tabs [role="tab"]'));
+    function selectIncidentTab(selected) {
+      for (const tab of incidentTabs) {
+        const active = tab === selected;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        document.getElementById(tab.getAttribute('aria-controls')).hidden = !active;
+      }
+    }
+    for (const tab of incidentTabs) {
+      tab.addEventListener('click', () => selectIncidentTab(tab));
+      tab.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const index = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - incidentTabs.indexOf(tab);
+        selectIncidentTab(incidentTabs[index]);
+        incidentTabs[index].focus();
+      });
+    }
+    function incidentCard(incident) {
+        const item = node('article', '', 'incident' + (incident.fim ? ' resolved' : '')); item.append(node('span', incident.fim ? 'Recuperado' : 'Aberto', 'incident-state' + (incident.fim ? ' resolved' : '')), node('h3', incident.jornada));
+        const fields = document.createElement('dl'); const addField = (label, value) => { const row = document.createElement('div'); row.append(node('dt', label), node('dd', value)); fields.append(row); };
+        addField('Primeira falha', dateTime(incident.inicio)); if (incident.fim) addField('Recuperação', dateTime(incident.fim)); item.append(fields);
+        if (!incident.fim) item.append(node('p', 'Aguardando duas respostas normais seguidas.', 'incident-explanation'));
+      return item;
+    }
+    function renderIncidentList(id, records, emptyMessage) {
+      const panel = document.getElementById(id);
+      if (!records.length) {
+        panel.append(node('p', emptyMessage, 'empty'));
+        return;
+      }
+      const pageSize = 5;
+      const list = node('div', '');
+      const pagination = node('div', '', 'incident-pages');
+      const range = node('span', '');
+      range.setAttribute('aria-live', 'polite');
+      const previous = node('button', 'Anteriores');
+      const next = node('button', 'Ver mais');
+      previous.type = next.type = 'button';
+      let start = 0;
+      function render() {
+        const end = Math.min(start + pageSize, records.length);
+        list.replaceChildren(...records.slice(start, end).map(incidentCard));
+        range.textContent = (start + 1) + '–' + end + ' de ' + records.length;
+        previous.disabled = start === 0;
+        next.disabled = end === records.length;
+      }
+      previous.addEventListener('click', () => { start -= pageSize; render(); panel.focus(); });
+      next.addEventListener('click', () => { start += pageSize; render(); panel.focus(); });
+      panel.append(list);
+      if (records.length > pageSize) {
+        pagination.append(previous, range, next);
+        panel.append(pagination);
+      }
+      render();
+    }
+    function applyTenantColor(selector, color, variable, className) {
+      if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) return;
+      const channels = color.slice(1).match(/../g).map(hex => parseInt(hex, 16) / 255);
+      const [red, green, blue] = channels.map(value =>
+        value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+      const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+      const text = luminance > 0.179 ? '#000' : '#fff';
+      const target = document.querySelector(selector);
+      target.style.setProperty(variable, color);
+      target.style.setProperty(variable + '-text', text);
+      target.classList.add(className);
+    }
+    const tenantPath = location.pathname.match(/^\/status\/org\/([A-Za-z0-9_-]+)\/?$/);
+    const tenantSlug = tenantPath ? tenantPath[1] : null;
+    const statusEndpoint = tenantSlug ? '/v1/status/org/' + encodeURIComponent(tenantSlug) : '/v1/status/publico';
+    if (tenantSlug) {
+      document.querySelector('#page-eyebrow').textContent = 'Status da organização';
+      document.querySelector('#page-title').textContent = 'Consultando o ambiente';
+      document.querySelector('#page-intro').textContent = 'Veja se a página de entrada está respondendo. A verificação é feita sem iniciar sessão.';
+      document.querySelector('#global-status-link').hidden = false;
+    }
+    fetch(statusEndpoint, { cache:'no-store' }).then(response => { if (!response.ok) throw new Error(); return response.json(); }).then(data => {
+      if (!data.disponivel) throw new Error();
+      if (tenantSlug) {
+        document.querySelector('#page-title').textContent = 'Status de ' + data.organizacao;
+        if (data.jornadas.length > 1) {
+          document.querySelector('#page-intro').textContent = 'Acompanhe a disponibilidade da entrada e das consultas verificadas.';
+        }
+        document.title = 'Status de ' + data.organizacao + ' | Palácio Mental';
+        applyTenantColor('.overview', data.cores?.principal, '--tenant-status-primary', 'tenant-branded');
+        applyTenantColor('.incident-tabs', data.cores?.destaque, '--tenant-status-accent', 'has-tenant-accent');
+      }
+      const fresh = data.jornadas.filter(item => item.estado !== 'sem_coleta').length;
+      const failures = data.jornadas.filter(item => item.estado === 'falha').length;
+      const active = data.incidentes.filter(item => !item.fim).length;
+      document.querySelector('#overview-title').textContent = failures || active
+        ? tenantSlug && data.jornadas.length === 1 ? 'Atenção na entrada' : 'Atenção em alguns acessos'
+        : !fresh ? 'Sem dados recentes'
+        : fresh === data.jornadas.length ? tenantSlug && data.jornadas.length === 1 ? 'Página de entrada respondendo' : 'Acessos respondendo'
+        : 'Dados incompletos';
+      document.querySelector('#summary').textContent = failures || active
+        ? tenantSlug ? 'Confira a verificação e os incidentes abaixo.' : 'Confira os acessos e incidentes abaixo.'
+        : !fresh ? 'Ainda não há verificações recentes para mostrar.'
+        : fresh === data.jornadas.length ? tenantSlug && data.jornadas.length === 1 ? 'A página de entrada respondeu como esperado.' : 'As páginas verificadas responderam como esperado.'
+        : 'Algumas páginas estão sem verificações recentes.';
+      document.querySelector('#overview-count').textContent = fresh + '/' + data.jornadas.length;
+      document.querySelector('#overview-side').hidden = false; document.querySelector('#content').hidden = false;
+      const historyDays = Math.max(0, ...data.jornadas.map(journey => journey.dias.length));
+      document.querySelector('#history-count').textContent = historyDays ? historyDays + (historyDays === 1 ? ' dia' : ' dias') : 'Sem histórico';
+      const openJourneys = new Set(data.incidentes.filter(item => !item.fim).map(item => item.jornada));
+      for (const journey of data.jornadas) {
+        const item = node('article', '', 'journey'); const head = node('div', '', 'journey-head');
+        const recovering = journey.estado === 'funcionando' && openJourneys.has(journey.nome);
+        head.append(node('h3', journey.nome), node('span', recovering ? 'Em recuperação' : labels[journey.estado], 'badge ' + (recovering ? 'recuperando' : journey.estado))); item.append(head);
+        const history = node('div', '', 'history'); history.setAttribute('role', 'group'); history.setAttribute('aria-label', 'Histórico diário de ' + journey.nome);
+        history.style.setProperty('--history-days', Math.max(1, journey.dias.length)); history.style.maxWidth = Math.max(1, journey.dias.length) * 32 + 'px';
+        const selection = node('p', journey.dias.length ? 'Selecione um dia para ver detalhes.' : 'Aguardando a primeira coleta.', 'day-detail'); selection.setAttribute('aria-live', 'polite');
+        for (const [index, day] of journey.dias.entries()) {
+          const recoveredToday = index === journey.dias.length - 1 && day.estado === 'falha'
+            && journey.estado === 'funcionando' && !recovering;
+          const dayLabel = recoveredToday ? 'Houve falha; agora normal'
+            : day.estado === 'falha' ? 'Falha registrada'
+            : day.estado === 'sem_coleta' ? 'Sem dados' : labels[day.estado];
+          const dayCoverage = day.esperadas ? Math.min(100, Math.floor(day.coletas / day.esperadas * 100)) : 0;
+          const text = day.data.split('-').reverse().join('/') + ': ' + dayLabel + ' · Verificações previstas realizadas: ' + dayCoverage + '\u00a0%';
+          const cell = node('button', '', 'day ' + (recoveredToday ? 'recuperado' : day.estado)); cell.type = 'button'; cell.title = text; cell.setAttribute('aria-label', text); cell.setAttribute('aria-pressed', 'false'); cell.tabIndex = -1;
+          cell.addEventListener('click', () => { history.querySelectorAll('button').forEach(button => { button.setAttribute('aria-pressed', 'false'); button.tabIndex = -1; }); cell.setAttribute('aria-pressed', 'true'); cell.tabIndex = 0; selection.textContent = text; });
+          history.append(cell);
+        }
+        history.addEventListener('keydown', event => { if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return; const buttons = Array.from(history.querySelectorAll('button')); const index = buttons.indexOf(document.activeElement); if (index < 0) return; event.preventDefault(); const next = buttons[(index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length]; buttons.forEach(button => { button.tabIndex = -1; }); next.tabIndex = 0; next.focus(); next.click(); });
+        if (history.lastElementChild) history.lastElementChild.tabIndex = 0;
+        if (journey.dias.length > 7) item.append(node('p', 'Deslize para ver os dias anteriores.', 'history-help')); item.append(history);
+        const meta = node('div', '', 'history-meta'); meta.append(node('span', journey.dias.length > 1 ? 'Desde ' + journey.dias[0].data.split('-').reverse().join('/') : 'Hoje'), node('span', journey.dias.length > 1 ? 'Hoje' : '')); if (journey.dias.length) item.append(meta);
+        item.append(selection, node('p', 'Última verificação: ' + dateTime(journey.ultima_verificacao), 'journey-meta'));
+        document.querySelector('#journeys').append(item);
+        history.scrollLeft = history.scrollWidth;
+      }
+      document.querySelector('#incidents-count').textContent = data.incidentes.length + (data.incidentes.length === 1 ? ' registro' : ' registros');
+      const open = data.incidentes.filter(incident => !incident.fim);
+      const recovered = data.incidentes.filter(incident => incident.fim)
+        .sort((first, second) => new Date(second.fim) - new Date(first.fim));
+      renderIncidentList('incidents-open', open, 'Nenhum incidente aberto.');
+      renderIncidentList('incidents-recovered', recovered, 'Nenhum incidente recuperado no período.');
+    }).catch(() => { document.querySelector('#overview-title').textContent = 'Status indisponível'; document.querySelector('#summary').textContent = tenantSlug ? 'A organização não foi encontrada ou o status está temporariamente indisponível.' : 'Não foi possível consultar os dados agora. Tente novamente mais tarde.'; });
+  </script>
+</body>
+</html>
