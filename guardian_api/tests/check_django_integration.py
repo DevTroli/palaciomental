@@ -3,7 +3,7 @@
 import json
 import os
 import time
-from urllib.request import Request, urlopen
+from http.client import HTTPConnection
 from uuid import uuid4
 
 
@@ -40,12 +40,17 @@ def run():
         link.delete()
         for _ in range(60):
             if not GuardiaoLinkPendente.objects.filter(pk=link_id).exists():
-                request = Request('http://status-api:8080/v1/guardiao/links/results',
-                                  data=json.dumps({'link_ids': [link_id]}).encode(),
-                                  headers={'Authorization': 'Bearer ' + settings.GUARDIAO_SERVICE_TOKEN,
-                                           'Content-Type': 'application/json'})
-                with urlopen(request, timeout=3) as response:
-                    assert json.load(response) == []
+                client = HTTPConnection('status-api', 8080, timeout=3)
+                try:
+                    client.request('POST', '/v1/guardiao/links/results',
+                                   body=json.dumps({'link_ids': [link_id]}),
+                                   headers={'Authorization': 'Bearer ' + settings.GUARDIAO_SERVICE_TOKEN,
+                                            'Content-Type': 'application/json'})
+                    response = client.getresponse()
+                    assert response.status == 200
+                    assert json.loads(response.read()) == []
+                finally:
+                    client.close()
                 break
             time.sleep(1)
         else:

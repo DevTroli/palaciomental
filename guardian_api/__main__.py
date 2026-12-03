@@ -32,7 +32,8 @@ def main():
         return
     import uvicorn
     proxies = trusted_proxies(os.environ.get('FORWARDED_ALLOW_IPS', ''))
-    uvicorn.run('guardian_api.app:create_service_app', factory=True, host='0.0.0.0',
+    # O container precisa receber tráfego do proxy Railway pela interface de rede.
+    uvicorn.run('guardian_api.app:create_service_app', factory=True, host='0.0.0.0',  # nosec B104
                 port=int(os.environ.get('PORT', '8080')), workers=1,
                 proxy_headers=bool(proxies), forwarded_allow_ips=proxies,
                 access_log=False)
