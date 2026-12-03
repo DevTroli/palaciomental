@@ -17,9 +17,7 @@ NAMES = {'inicio': 'Página inicial', 'vitrine': 'Vitrine de projetos', 'entrada
 
 
 def enabled():
-    production = os.environ.get('RAILWAY_ENVIRONMENT_NAME') == 'production' or bool(
-        set(os.environ.get('SPRING_PROFILES_ACTIVE', '').split(',')) & {'prod', 'production'})
-    return production and os.environ.get('STATUS_MONITOR_ENABLED', 'false').lower() == 'true'
+    return os.environ.get('STATUS_MONITOR_ENABLED', 'false').lower() == 'true'
 
 
 def event(connection, incident_id, kind, now):
@@ -113,7 +111,7 @@ class Monitoring:
                 WHERE synced_at >= now() - interval '10 minutes' ORDER BY organization_id''').fetchall()
 
     async def collect(self):
-        base = os.environ.get('DJANGO_APP_URL', '').rstrip('/')
+        base = (os.environ.get('STATUS_MONITOR_GLOBAL_URL') or os.environ.get('DJANGO_APP_URL', '')).rstrip('/')
         for key, path in [('inicio', ''), ('vitrine', '/projetos/'), ('entrada', '/entrar/'), ('cadastro', '/cadastrar/')]:
             if base.startswith('https://'):
                 success = await page_probe(base + path, f'data-status-probe="{key}"')

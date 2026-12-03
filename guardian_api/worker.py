@@ -1,6 +1,7 @@
 """Processador independente do Django. Uma verificação por vez."""
 
 import asyncio
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 import logging
 import random
@@ -36,16 +37,30 @@ async def process_one(repository, probe, clock=lambda: datetime.now(timezone.utc
     return True
 
 
+@asynccontextmanager
+async def processing():
+    stop = asyncio.Event()
+    tasks = [asyncio.create_task(link_loop(stop))]
+    if enabled():
+        tasks.extend((asyncio.create_task(monitor_loop(stop)),
+                      asyncio.create_task(alert_loop(stop))))
+    try:
+        yield
+    finally:
+        stop.set()
+        _, pending = await asyncio.wait(tasks, timeout=20)
+        for task in pending:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
 async def run():
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     for signum in (signal.SIGINT, signal.SIGTERM):
         loop.add_signal_handler(signum, stop.set)
-    tasks = [asyncio.create_task(link_loop(stop))]
-    if enabled():
-        tasks.append(asyncio.create_task(monitor_loop(stop)))
-        tasks.append(asyncio.create_task(alert_loop(stop)))
-    await asyncio.gather(*tasks)
+    async with processing():
+        await stop.wait()
 
 
 async def monitor_loop(stop):

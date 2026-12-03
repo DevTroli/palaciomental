@@ -21,3 +21,18 @@ class AppTests(unittest.TestCase):
                'RAILWAY_ENVIRONMENT_NAME': 'production'}
         with patch.dict(os.environ, env, clear=True), self.assertRaises(ValueError):
             create_app()
+
+    def test_monitoring_requires_explicit_activation_without_java_profile(self):
+        from guardian_api.monitoring import enabled
+        for env, expected in (({}, False), ({'STATUS_MONITOR_ENABLED': 'false'}, False),
+                              ({'STATUS_MONITOR_ENABLED': 'true'}, True)):
+            with self.subTest(env=env), patch.dict(os.environ, env, clear=True):
+                self.assertEqual(enabled(), expected)
+
+    def test_openapi_exposes_bearer_only_for_protected_operations(self):
+        with patch.dict(os.environ, {'GUARDIAO_SERVICE_TOKEN': 'test-only', 'SWAGGER_ENABLED': 'true'}, clear=True):
+            client = TestClient(create_app())
+            schema = client.get('/openapi.json').json()
+        self.assertEqual(schema['components']['securitySchemes']['serviceToken']['scheme'], 'bearer')
+        self.assertEqual(schema['paths']['/v1/guardiao/links']['post']['security'], [{'serviceToken': []}])
+        self.assertNotIn('security', schema['paths']['/v1/ping']['get'])

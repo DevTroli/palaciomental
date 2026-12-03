@@ -21,7 +21,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--origem", required=True)
-        parser.add_argument("--publicar-em", help="URL HTTPS de /v1/guardiao/sondagens no Spring.")
+        parser.add_argument("--publicar-em", help="URL HTTPS de /v1/guardiao/sondagens no Guardião.")
         parser.add_argument("--projeto", required=True, type=int)
         parser.add_argument("--titulo-projeto", required=True)
         parser.add_argument("--programa", required=True)

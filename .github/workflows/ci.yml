@@ -9,102 +9,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  status-api:
+  guardian-python:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:18
+        image: postgres:16-alpine
         env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: guardiao_test
-        ports: ["5432:5432"]
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+          POSTGRES_PASSWORD: disposable-test-only
+        ports: ["55447:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
     env:
-      GUARDIAO_MIGRATION_JDBC_URL: jdbc:postgresql://127.0.0.1:5432/guardiao_test
-      GUARDIAO_MIGRATION_USER: postgres
-      GUARDIAO_MIGRATION_PASSWORD: postgres
-      GUARDIAO_TEST_JDBC_URL: jdbc:postgresql://127.0.0.1:5432/guardiao_test
-      GUARDIAO_TEST_USER: postgres
-      GUARDIAO_TEST_PASSWORD: postgres
-      STATUS_TEST_DATABASE_URL: jdbc:postgresql://127.0.0.1:5432/guardiao_test
+      GUARDIAN_TEST_POSTGRES: "1"
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-          cache-dependency-path: status_api/pom.xml
-      - uses: actions/cache@v5
-        with:
-          path: ~/.m2/wrapper/dists
-          key: ${{ runner.os }}-maven-wrapper-${{ hashFiles('status_api/.mvn/wrapper/maven-wrapper.properties') }}
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
           cache: pip
-          cache-dependency-path: requirements.txt
-      - name: Preparar Maven Wrapper com retentativas
-        working-directory: status_api
-        run: |
-          for attempt in 1 2 3; do
-            if ./mvnw --batch-mode --version; then
-              exit 0
-            fi
-            if [ "$attempt" -lt 3 ]; then
-              echo "Download do Maven falhou; nova tentativa em ${attempt}s."
-              sleep "$attempt"
-            fi
-          done
-          exit 1
-      - name: Validar executor de migração empacotado em banco vazio
-        working-directory: status_api
-        env:
-          POSTGRES_HOST: 127.0.0.1
-          POSTGRES_PORT: "5432"
-          POSTGRES_DB: guardiao_test
-        run: |
-          ./mvnw --batch-mode -DskipTests package
-          python scripts/check_migration_release.py
-      - name: Validar migration do Guardião em banco descartável
-        working-directory: status_api
-        run: ./mvnw --batch-mode flyway:migrate flyway:validate
-      - name: Preparar role restrita dos testes de monitoramento
-        env:
-          PGPASSWORD: postgres
-        run: |
-          psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U postgres -d guardiao_test <<'SQL'
-          CREATE ROLE gc05 LOGIN PASSWORD 'gc05-temporary' NOSUPERUSER NOBYPASSRLS;
-          GRANT CONNECT ON DATABASE guardiao_test TO gc05;
-          GRANT USAGE ON SCHEMA guardiao TO gc05;
-          GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA guardiao TO gc05;
-          GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA guardiao TO gc05;
-          SQL
-      - name: Testes da API Spring
-        id: spring-tests
-        working-directory: status_api
-        run: ./mvnw --batch-mode test
-      - name: Confirmar execução das integrações PostgreSQL
-        if: always() && steps.spring-tests.outcome != 'skipped'
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-
-          reports = Path("status_api/target/surefire-reports")
-          required = ("ServiceMonitoringPostgresTest", "LinkCheckRepositoryPostgresTest", "TenantMonitoringPostgresTest")
-          for name in required:
-              matches = list(reports.glob(f"TEST-*.{name}.xml"))
-              if len(matches) != 1:
-                  raise SystemExit(f"Relatório obrigatório ausente ou ambíguo: {name}")
-              suite = ET.parse(matches[0]).getroot()
-              tests = int(suite.get("tests", "0"))
-              skipped = int(suite.get("skipped", "0"))
-              failures = int(suite.get("failures", "0")) + int(suite.get("errors", "0"))
-              if tests == 0 or skipped or failures:
-                  raise SystemExit(f"Integração incompleta: {name}; tests={tests}, skipped={skipped}, failures={failures}")
-              print(f"{name}: {tests} testes executados, sem skips ou falhas")
-          PY
+          cache-dependency-path: guardian_api/requirements*.txt
+      - run: pip install -r guardian_api/requirements-test.txt
+      - name: Contratos e integração PostgreSQL sem testes pulados
+        run: python -m guardian_api.tests.run_ci
+      - name: Construir imagem Python
+        run: docker build -f guardian_api/Dockerfile -t guardian-python:ci .
+      - name: Validar entrada da imagem
+        run: docker run --rm --network none guardian-python:ci --help
   test:
     runs-on: ubuntu-latest
     services:
@@ -145,4 +74,4 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py migrate --noinput
       - run: python manage.py pm_rls_status --strict
-      - run: python manage.py test --parallel 2 --noinput
+      - run: python manage.py test plataforma core --parallel 2 --noinput

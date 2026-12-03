@@ -58,22 +58,22 @@ class ThreatRequest(BaseModel):
 
 
 def routes(repository, threats):
-    router = APIRouter(prefix='/v1/guardiao/links')
+    router = APIRouter(prefix='/v1/guardiao/links', tags=['Links'])
 
-    @router.post('')
+    @router.post('', status_code=202, summary='Agendar verificação', description='Recebe até 100 links. Links novos entram na fila imediatamente; URLs inalteradas preservam o resultado.')
     def submit(body: Batch):
         repository.enqueue([item.model_dump() for item in body.links])
         return Response(status_code=202)
 
-    @router.post('/results')
+    @router.post('/results', summary='Consultar resultados', description='Consulta até 100 IDs autorizados pelo Django. A primeira verificação pode estar pendente.')
     def results(body: ResultRequest):
         return repository.results(body.link_ids)
 
-    @router.post('/threats')
+    @router.post('/threats', summary='Consultar ameaças', description='Avalia até seis URLs por prefixos de hash. Sem provedor disponível, retorna UNVERIFIED.')
     async def check_threats(body: ThreatRequest):
         return [await threats.check(url) for url in body.urls]
 
-    @router.delete('/{link_id}')
+    @router.delete('/{link_id}', status_code=204, summary='Remover link da verificação')
     def delete(link_id: int):
         if not 0 < link_id <= 9223372036854775807:
             return Response(status_code=400)

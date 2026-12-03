@@ -4,7 +4,7 @@ Execute os comandos na raiz do projeto, com o Compose ativo.
 
 | O que verificar | Comando |
 |---|---|
-| Aplicação inteira | `docker compose exec django python manage.py test --noinput` |
+| Aplicação inteira | `docker compose exec django python manage.py test plataforma core --noinput` |
 | Fluxos institucionais | `docker compose exec django python manage.py test plataforma.tests.institucional` |
 | Isolamento e RLS | `docker compose exec django python manage.py test plataforma.tests.seguranca` |
 | Guardião | `docker compose exec django python manage.py test plataforma.tests.test_guardiao_envio plataforma.tests.test_guardiao_consulta plataforma.tests.test_guardiao_ameacas_formulario plataforma.tests.test_guardiao_alertas plataforma.tests.test_guardiao_rejeicoes plataforma.tests.test_guardiao_tenants` |
@@ -24,9 +24,9 @@ A base institucional usa o hasher rápido do Django para as contas fictícias. L
 | `comunidade/` e `projetos/` | Projetos, comentários, relevância e colaboração. |
 | Arquivos `test_guardiao_*` | Fila, resultados, ameaças, notificações e recuperação. |
 | `core/` | Ranking, projeções Redis e entrada pública. |
-| `status_api/src/test/` | Motor Spring, monitoramento, incidentes e Flyway. |
+| `guardian_api/tests/` | Motor Guardião Python, monitoramento, incidentes e migrations. |
 
-A suíte Spring possui execução própria no CI e instruções no [guia da API](../../status_api/README.md). As jornadas HTTP ficam no [Postman](../../postman/README.md).
+A suíte Guardião Python possui execução própria no CI e instruções no [guia da API](../../guardian_api/README.md). As jornadas HTTP ficam no [Postman](../../postman/README.md).
 
 ## Manter enxuto
 
@@ -44,4 +44,4 @@ A seleção atual mantém 245 cenários Django. O corte mais recente retirou 133
 
 Foram cortados testes de detalhes internos, rotas legadas, personalização visual, variantes secundárias de validação e cenários repetidos por fluxos mais completos. Alguns caminhos secundários deixam de ter teste automatizado específico. Aparência, combinações de tema, rodapé e capa exigem revisão visual ao mudar essas áreas. Os testes restantes de contraste e escaping continuam verificando seus contratos principais.
 
-A suíte Spring e os testes de scripts mantêm suas execuções próprias. O total de 245 refere-se ao Django e core. A seleção preserva os testes diretos de RLS e as regressões de perda de dados e concorrência introduzidas nesta milestone.
+A suíte Guardião Python e os testes de scripts mantêm suas execuções próprias. O total de 245 refere-se ao Django e core. A seleção preserva os testes diretos de RLS e as regressões de perda de dados e concorrência introduzidas nesta milestone.

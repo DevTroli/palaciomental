@@ -1,9 +1,10 @@
+import asyncio
 from datetime import datetime, timedelta, timezone
 import unittest
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 from guardian_api.probe import Result
-from guardian_api.worker import process_one
+from guardian_api.worker import process_one, processing
 
 
 class WorkerTests(unittest.IsolatedAsyncioTestCase):
@@ -37,3 +38,24 @@ class WorkerTests(unittest.IsolatedAsyncioTestCase):
             await process_one(repository, probe)
         repository.release_domain.assert_called_once()
         repository.complete.assert_not_called()
+
+    async def test_processing_starts_enabled_jobs_and_stops_all(self):
+        started, finished = [], []
+
+        async def job(stop):
+            started.append(stop)
+            await stop.wait()
+            finished.append(stop)
+
+        for monitoring, count in ((False, 1), (True, 3)):
+            started.clear()
+            finished.clear()
+            with patch('guardian_api.worker.enabled', return_value=monitoring), patch(
+                    'guardian_api.worker.link_loop', job), patch(
+                    'guardian_api.worker.monitor_loop', job), patch('guardian_api.worker.alert_loop', job):
+                async with processing():
+                    await asyncio.sleep(0)
+                    self.assertEqual(len(started), count)
+                    self.assertFalse(any(stop.is_set() for stop in started))
+                self.assertEqual(len(finished), count)
+                self.assertTrue(all(stop.is_set() for stop in finished))

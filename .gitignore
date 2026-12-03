@@ -17,9 +17,6 @@ db.sqlite3*
 media/
 staticfiles/
 
-# Java build output
-target/
-
 # Logs, caches and editor files
 *.log
 .pytest_cache/

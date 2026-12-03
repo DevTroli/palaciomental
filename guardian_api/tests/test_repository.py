@@ -2,7 +2,6 @@
 
 import os
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 import unittest
 from unittest.mock import patch, AsyncMock, Mock
 from uuid import uuid4
@@ -10,6 +9,8 @@ from uuid import uuid4
 import psycopg
 
 from guardian_api.repository import LinkRepository
+from guardian_api.migrate import migrate, grant_runtime
+from psycopg.rows import dict_row
 
 
 @unittest.skipUnless(os.environ.get('GUARDIAN_TEST_POSTGRES') == '1', 'Requer PostgreSQL descartável')
@@ -23,15 +24,10 @@ class RepositoryTests(unittest.TestCase):
         cls.admin.execute(psycopg.sql.SQL('CREATE DATABASE {}').format(psycopg.sql.Identifier(database)))
         cls.admin.execute(psycopg.sql.SQL("CREATE ROLE {} LOGIN PASSWORD 'disposable-app-only'").format(psycopg.sql.Identifier(role)))
         with psycopg.connect(host='127.0.0.1', port=55447, dbname=database,
-                             user='postgres', password='disposable-test-only') as conn:
-            conn.execute('CREATE SCHEMA guardiao')
-            migrations = Path('status_api/src/main/resources/db/guardiao')
-            for version in range(1, 13):
-                conn.execute(next(migrations.glob(f'V{version}__*.sql')).read_text())
-            for grant in ('GRANT USAGE ON SCHEMA guardiao TO {}',
-                          'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA guardiao TO {}',
-                          'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA guardiao TO {}'):
-                conn.execute(psycopg.sql.SQL(grant).format(psycopg.sql.Identifier(role)))
+                             user='postgres', password='disposable-test-only', row_factory=dict_row) as conn:
+            if migrate(conn) != 12 or migrate(conn) != 0:
+                raise AssertionError('Release não idempotente')
+            grant_runtime(conn, role)
         cls.env = patch.dict(os.environ, {
             'POSTGRES_HOST': '127.0.0.1', 'POSTGRES_PORT': '55447',
             'POSTGRES_DB': database, 'POSTGRES_USER': role,
@@ -59,6 +55,9 @@ class RepositoryTests(unittest.TestCase):
             self.assertEqual(conn.execute('SELECT url_revision FROM guardiao.link_check WHERE link_id=1').fetchone()['url_revision'], 2)
             with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                 conn.execute('CREATE TABLE guardiao.not_allowed(id integer)')
+        with repository.connect() as conn:
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                conn.execute('DELETE FROM guardiao.flyway_schema_history')
         repository.delete(1)
         repository.delete(1)
         self.assertEqual(repository.results([1]), [])
@@ -160,3 +159,42 @@ class RepositoryTests(unittest.TestCase):
             self.assertEqual(client.get('/v1/status/org/not-found').status_code, 404)
             self.assertEqual(client.get('/v1/status/publico').status_code, 200)
             self.assertEqual(client.put('/v1/guardiao/tenants', json={'tenants': []}).status_code, 204)
+
+    def test_monitoring_incident_reaches_tenant_status_and_inbox(self):
+        from fastapi.testclient import TestClient
+        from guardian_api.app import create_app
+        from guardian_api.monitoring import Monitoring
+        monitor = Monitoring()
+        organization = str(uuid4())
+        key = 'organizacao:' + organization
+        start = datetime.now(timezone.utc) - timedelta(minutes=80)
+        env = {'GUARDIAO_SERVICE_TOKEN': 'test-only', 'GUARDIAO_LOCAL_HTTP': 'true',
+               'STATUS_MONITOR_ENABLED': 'true'}
+        with patch.dict(os.environ, env):
+            client = TestClient(create_app(), headers={'Authorization': 'Bearer test-only'})
+            self.assertEqual(client.put('/v1/guardiao/tenants', json={'tenants': [{
+                'organizationId': organization, 'hostname': 'incident.example.org',
+                'slug': 'incident-test', 'displayName': 'Turma de teste'}]}).status_code, 204)
+            with monitor.connect() as conn:
+                for minute in (0, 15, 30, 45, 60, 75):
+                    monitor.record(conn, key, False, start + timedelta(minutes=minute))
+            public = client.get('/v1/status/org/incident-test').json()
+            self.assertEqual(public['jornadas'][0]['estado'], 'falha')
+            self.assertTrue(public['incidentes'])
+            alerts = client.get('/v1/guardiao/alertas/inbox').json()
+            alert = next(item for item in alerts if item['tenantHost'] == 'incident.example.org')
+            self.assertEqual(alert['journey'], 'organizacao')
+            path = f"/v1/guardiao/alertas/inbox/{alert['id']}/rejeitar"
+            self.assertEqual(client.post(path).status_code, 204)
+            self.assertEqual(client.post(path).status_code, 204)
+            remaining = client.get('/v1/guardiao/alertas/inbox').json()
+            self.assertNotIn(alert['id'], [item['id'] for item in remaining])
+            with monitor.connect() as conn:
+                delivery = conn.execute("SELECT status,last_error FROM guardiao.incident_alert_deliveries WHERE event_id=%s AND channel='inbox'", (alert['id'],)).fetchone()
+                self.assertEqual(delivery, {'status': 'failed', 'last_error': 'TENANT_NOT_FOUND'})
+                # Limpa somente os dados criados por este cenário.
+                conn.execute('DELETE FROM guardiao.incident_alert_events WHERE incident_id IN (SELECT id FROM guardiao.service_incidents WHERE journey=%s)', (key,))
+                conn.execute('DELETE FROM guardiao.service_incidents WHERE journey=%s', (key,))
+                conn.execute('DELETE FROM guardiao.service_checks WHERE journey=%s', (key,))
+                conn.execute('DELETE FROM guardiao.service_journeys WHERE journey=%s', (key,))
+                conn.execute('DELETE FROM guardiao.monitored_tenants WHERE organization_id=%s', (organization,))

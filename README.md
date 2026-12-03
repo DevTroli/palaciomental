@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://palaciomental.com.br">Aplicação</a> ·
   <a href="postman/README.md">Jornadas de teste</a> ·
-  <a href="status_api/README.md">API e monitoramento</a> ·
+  <a href="guardian_api/README.md">API e monitoramento</a> ·
   <a href="docs/arquitetura-multi-tenant-rls.md">Arquitetura</a>
 </p>
 
@@ -31,7 +31,7 @@ docker compose ps
 | Acesso local | Endereço |
 |---|---|
 | Aplicação | http://localhost:8000 |
-| API Spring Boot | http://localhost:8080 |
+| API FastAPI | http://localhost:8080 |
 | Swagger | http://localhost:8080/docs |
 
 Para o primeiro acesso administrativo:
@@ -46,7 +46,7 @@ Abra `/admin/` para cadastrar organização, domínio e afiliações. Por exempl
 
 ```sh
 # Aplicação Django
-docker compose exec django python manage.py test
+docker compose exec django python manage.py test plataforma core
 
 # Contratos de inicialização e automação
 docker compose exec django python -m unittest discover -s scripts/tests
@@ -57,7 +57,7 @@ docker compose exec django python manage.py pm_rls_status --strict
 
 O [guia da suíte](plataforma/tests/README.md) reúne comandos por área e critérios para manter os testes enxutos.
 
-As [coleções Postman](postman/README.md) cobrem as jornadas de gestão, projeto e colaboração no CAMPPG. A [API Spring](status_api/README.md) tem instruções próprias de verificação. O CI executa as suítes Django e Spring com PostgreSQL.
+As [coleções Postman](postman/README.md) cobrem as jornadas de gestão, projeto e colaboração no CAMPPG. A [API Guardião Python](guardian_api/README.md) tem instruções próprias de verificação. O CI executa as suítes Django e Guardião Python com PostgreSQL.
 
 ## Estrutura
 
@@ -66,7 +66,7 @@ As [coleções Postman](postman/README.md) cobrem as jornadas de gestão, projet
 | `plataforma/` · `core/` | Projetos, organizações, permissões e navegação. |
 | `templates/` · `static/` | Interface e identidade visual. |
 | `setup/` | Configuração e rotas Django. |
-| `status_api/` | Guardião de links e monitoramento em Spring Boot / Java 21. |
+| `guardian_api/` | Guardião de links e monitoramento em FastAPI / Python. |
 | `postman/` · `scripts/` · `tools/` | Jornadas HTTP, configuração local e automação. |
 | `compose.yaml` · `docker/` | Serviços locais e inicialização do PostgreSQL. |
 

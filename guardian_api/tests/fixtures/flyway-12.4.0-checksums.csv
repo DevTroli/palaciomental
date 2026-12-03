@@ -1,0 +1,12 @@
+V10__persist_monitoring_start.sql,857088743
+V11__identify_public_tenant_status.sql,-599465804
+V12__public_status_brand_colors.sql,-437903316
+V1__create_link_checks.sql,1997838245
+V2__cycle_identity.sql,1646951943
+V3__verification_lease.sql,-1239477336
+V4__snapshot_reconciliation.sql,-1899441549
+V5__domain_lease.sql,1716091600
+V6__service_monitoring.sql,65847786
+V7__incident_alert_events.sql,-267748721
+V8__monitored_tenants.sql,-345741047
+V9__retire_legacy_organization_incidents.sql,-930254930

@@ -59,44 +59,49 @@ services:
 
   guardiao_migrate:
     build:
-      context: ./status_api
-      target: migrate
+      context: .
+      dockerfile: guardian_api/Dockerfile
     env_file:
       - .env
+    environment:
+      POSTGRES_HOST: database
+      POSTGRES_PORT: "5432"
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        export GUARDIAO_MIGRATION_JDBC_URL="jdbc:postgresql://database:5432/$${POSTGRES_DB}"
         export GUARDIAO_MIGRATION_USER="$${POSTGRES_USER}"
         export GUARDIAO_MIGRATION_PASSWORD="$${POSTGRES_PASSWORD}"
-        exec ./mvnw --batch-mode flyway:migrate flyway:validate
+        export POSTGRES_USER="$${PM_APP_DB_USER:-pm_app}"
+        exec python -m guardian_api migrate
     depends_on:
       database:
         condition: service_healthy
 
   status_api:
     build:
-      context: ./status_api
+      context: .
+      dockerfile: guardian_api/Dockerfile
     ports:
       - "127.0.0.1:8080:8080"
     env_file:
       - .env
     environment:
-      SPRING_PROFILES_ACTIVE: guardiao-local
+      GUARDIAO_LOCAL_HTTP: "true"
+      STATUS_MONITOR_ENABLED: "false"
       SWAGGER_ENABLED: "true"
       DJANGO_APP_URL: http://django:8000
       POSTGRES_HOST: database
       POSTGRES_PORT: "5432"
       POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${PM_APP_DB_USER:-pm_app}
+      POSTGRES_PASSWORD: ${PM_APP_DB_PASSWORD}
       GUARDIAO_SAFE_BROWSING_KEY: ""
     networks:
       default:
         aliases:
           - status-api
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/v1/ping"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/v1/ping')"]
       interval: 5s
       timeout: 3s
       retries: 10
