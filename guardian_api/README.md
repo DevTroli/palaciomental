@@ -76,6 +76,19 @@ docker stop pm-guardian-python-test
 O executor de CI falha se algum teste for pulado. A suíte cobre contratos,
 autenticação, SSRF, fila, histórico, permissões, incidentes e alertas simulados.
 
+### Integração completa
+
+Na raiz do repositório, execute:
+
+```sh
+python scripts/verificar_guardiao_compose.py
+```
+
+O ensaio cria um projeto Docker temporário com credenciais fictícias, sem usar seu
+`.env` ou volumes existentes. Verifica criação, processamento, consulta e exclusão
+do link através do worker Django. Ao terminar, remove apenas seus próprios
+containers e volumes. Docker Compose com suporte a `--wait` é necessário.
+
 ## Evidências e pendências
 
 - **48 testes aprovados**, sem skips, com PostgreSQL descartável.

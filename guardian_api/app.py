@@ -1,4 +1,4 @@
-"""Base HTTP da migração. Ainda não substitui o serviço atual."""
+"""API HTTP do Guardião, independente do processo Django."""
 
 import os
 from contextlib import asynccontextmanager
