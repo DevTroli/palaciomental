@@ -34,6 +34,10 @@ services:
     env_file:
       - .env
     environment:
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,.localhost,django}
+      PALACIO_BASE_DOMAIN: ${PALACIO_BASE_DOMAIN:-localhost}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8000}
       REDIS_URL: redis://redis:6379/1
       STATUS_API_URL: http://status-api:8080/v1/status
       GUARDIAO_API_URL: ""
@@ -120,7 +124,10 @@ services:
     env_file:
       - .env
     environment:
-      DJANGO_DEBUG: "true"
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,.localhost,django}
+      PALACIO_BASE_DOMAIN: ${PALACIO_BASE_DOMAIN:-localhost}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8000}
       REDIS_URL: redis://redis:6379/1
       STATUS_API_URL: http://status-api:8080/v1/status
       GUARDIAO_API_URL: ""
