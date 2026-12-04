@@ -49,8 +49,8 @@ seu nome não implica dependência do Flyway. Divergências interrompem o releas
 Falhas revertem a transação, sem reparo automático. Não execute o executor antigo
 e o novo simultaneamente.
 
-`PORT` usa 8080. `FORWARDED_ALLOW_IPS` aceita IPs ou redes dos proxies confiáveis;
-vazio desabilita cabeçalhos de proxy. Não use `*` ou redes que cubram toda a internet.
+`PORT` usa 8080. Fora do Railway, `FORWARDED_ALLOW_IPS` aceita IPs ou redes dos
+proxies confiáveis; vazio desabilita cabeçalhos de proxy. Essa lista rejeita `*`.
 `STATUS_MONITOR_ENABLED=true` ativa as coletas, sem configuração de perfis.
 Mantenha desligado em testes que não devam consultar destinos externos.
 O token permanece compartilhado com Django e seu worker. HTTP local é proibido
@@ -125,12 +125,33 @@ O serviço web Django e o worker de sincronização mantêm seus comandos atuais
 | `STATUS_MONITOR_GLOBAL_URL` | URL pública HTTPS; se ausente, usa `DJANGO_APP_URL` |
 | `STATUS_MONITOR_ENABLED` | Começar com `false`; ativar após validar comunicação |
 | `GUARDIAO_LOCAL_HTTP` | `false` em produção |
-| `FORWARDED_ALLOW_IPS` | IPs/redes do proxy efetivamente confirmado no ambiente |
+| `TRUST_RAILWAY_PROXY` | `true` após conferir as condições de rede abaixo |
+| `FORWARDED_ALLOW_IPS` | Lista explícita para outros ambientes; deixar ausente no modo Railway |
 | `SWAGGER_ENABLED` | `false`, ou ativação deliberada da documentação em `/docs` |
 
 O domínio da API continua no serviço atual, com porta de destino igual a `PORT` (padrão 8080).
-Não use confiança irrestrita em proxies para resolver erros 403.
+No Railway, ative `TRUST_RAILWAY_PROXY=true` somente quando todos os serviços do
+ambiente forem confiáveis e a API não tiver proxy TCP público. Deixe
+`FORWARDED_ALLOW_IPS` ausente. Esse modo aceita cabeçalhos encaminhados por qualquer
+origem que alcance o container: o limite de confiança é o ambiente inteiro.
+O código exige contexto Railway, mas não consegue verificar essas condições de rede;
+revise-as ao adicionar serviços ou mudar a exposição da API.
+
+O edge HTTPS sobrescreve os cabeçalhos encaminhados; a rede privada pode enviá-los
+diretamente. O token continua obrigatório e requisições identificadas como HTTP
+continuam recusadas. Não use IPs observados do edge como configuração permanente.
+[Referência Railway](https://station.railway.com/questions/railway-https-ingress-stable-proxy-cid-a5975383).
 Remova variáveis de JVM, perfis Java e URL JDBC depois da troca.
+
+No serviço API, as opções antigas sem uso são `JAVA_TOOL_OPTIONS`,
+`SPRING_PROFILES_ACTIVE`, `SPRING_APPLICATION_JSON`,
+`SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE`, `SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE`,
+`SERVER_TOMCAT_THREADS_MAX`, `SERVER_TOMCAT_THREADS_MIN_SPARE` e
+`GUARDIAO_MIGRATION_JDBC_URL`. Após configurar a confiança no proxy, remova
+`SERVER_FORWARD_HEADERS_STRATEGY` e `SERVER_TOMCAT_REMOTEIP_INTERNAL_PROXIES`.
+
+Mantenha `GUARDIAO_SERVICE_TOKEN` igual na API, no Django e no worker. A linguagem
+compartilhada não autentica a comunicação entre processos.
 Discord, Resend e Safe Browsing conservam suas variáveis existentes; confira destinatários antes de ativar canais.
 
 **Sequência:** backup confirmado → parar o processador anterior → release Python → validar API e worker

@@ -28,6 +28,11 @@ docker compose up --build -d
 docker compose ps
 ```
 
+O exemplo contém 8 variáveis de credenciais e banco. O script preenche os segredos
+e a conexão sem substituir valores já configurados. O Compose define os padrões
+locais, incluindo e-mail no console e monitoramento desligado. Se já possui `.env`,
+preserve-o; não copie o exemplo por cima dele.
+
 | Acesso local | Endereço |
 |---|---|
 | Aplicação | http://localhost:8000 |
