@@ -17,9 +17,8 @@ db.sqlite3*
 .agents/
 media/
 staticfiles/
-target/
 
 # Serviços e arquivos usados fora da imagem Django
-status_api/
+guardian_api/
 docker/
 docs/

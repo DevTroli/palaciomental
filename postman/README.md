@@ -50,9 +50,9 @@ Use **dois membros distintos** na colaboração. O aluno deve participar da turm
 
 </details>
 
-## API Spring Boot
+## API FastAPI
 
-Importe [coleção](palacio-mental-api.postman_collection.json) e [environment](palacio-mental-api.postman_environment.json). Selecione **P.M · API Spring Boot** e preencha `service_token` localmente.
+Importe [coleção](palacio-mental-api.postman_collection.json) e [environment](palacio-mental-api.postman_environment.json). Selecione **P.M · API Guardião** e preencha `service_token` localmente.
 
 **Enviar referência → verificar disponibilidade → rejeitar URL inválida → excluir → confirmar remoção.**
 

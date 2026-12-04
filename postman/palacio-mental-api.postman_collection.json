@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "71cc7cd4-e1eb-473a-9f60-204ffa2d93ec",
-    "name": "P.M · API Spring Boot",
+    "name": "P.M · API Guardião",
     "description": "Jornada de um link descartável. Enfileira, aguarda resultado, rejeita substituição inválida, remove e confirma exclusão. Execute a coleção inteira, uma iteração, com atraso de 1.000 ms. Use instância de teste sem sincronização Django concorrente. O ID temporário usa faixa alta aleatória para reduzir colisões. Falha na limpeza exige remover o ID reportado em pm_test_link_id.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

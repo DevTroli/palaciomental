@@ -1,0 +1,6 @@
+**
+!guardian_api/
+!guardian_api/**
+guardian_api/tests/
+**/__pycache__/
+**/*.pyc

@@ -5,16 +5,16 @@
 <p align="center">
   <a href="../README.md">Projeto</a> ·
   <a href="matriz-permissoes-e-convite-multi-tenant.md">Permissões</a> ·
-  <a href="../status_api/README.md">API Spring Boot</a>
+  <a href="../guardian_api/README.md">API FastAPI</a>
 </p>
 
 ## Arquitetura · visão geral
 
-O **Django concentra a aplicação**: interface, contas, projetos e regras institucionais. A API Spring Boot executa o Guardião de links e o monitoramento. Um worker Django conecta os dois serviços.
+O **Django concentra a aplicação**: interface, contas, projetos e regras institucionais. A API FastAPI executa o Guardião de links e o monitoramento. Um worker Django conecta os dois serviços.
 
 | 🌐 Entrada | 🧩 Aplicação | 💾 Persistência |
 |---|---|---|
-| Domínio global ou domínio da organização. | Django renderiza páginas e valida ações; Spring verifica links e disponibilidade. | PostgreSQL mantém os dados; Redis auxilia sessões e rankings. |
+| Domínio global ou domínio da organização. | Django renderiza páginas e valida ações; Guardião Python verifica links e disponibilidade. | PostgreSQL mantém os dados; Redis auxilia sessões e rankings. |
 
 ## Da navegação ao resultado
 
@@ -24,7 +24,7 @@ O **Django concentra a aplicação**: interface, contas, projetos e regras insti
 | **2 · Autorização** | Django valida sessão, afiliação, papel e acesso ao conteúdo. |
 | **3 · Operação** | Formulários e serviços consultam ou gravam no PostgreSQL, com o escopo correto. |
 | **4 · Resposta** | Templates, CSS e JavaScript apresentam o resultado; arquivos de mídia usam o storage configurado. |
-| **5 · Verificação de links** | Alterações entram na fila; o worker envia ao Spring e traz resultados para a interface. |
+| **5 · Verificação de links** | Alterações entram na fila; o worker envia ao Guardião Python e traz resultados para a interface. |
 
 A interface é renderizada no servidor. O navegador não acessa diretamente o banco nem recebe o token de comunicação entre Django e Guardião.
 
@@ -36,8 +36,8 @@ A interface é renderizada no servidor. O navegador não acessa diretamente o ba
 | **Templates + WhiteNoise** | Páginas HTML e arquivos estáticos da interface. |
 | **PostgreSQL** | Dados de negócio, sessões, fila persistente e schema `guardiao`. |
 | **Redis** | Cache, apoio às sessões e projeções de ranking; não define autorização. |
-| **Worker Django** | Sincronização de links, organizações e notificações com o Spring. Processo separado, sem domínio público. |
-| **Spring Boot / Java 21** | Disponibilidade de links, avaliação de ameaças, central de status e incidentes. |
+| **Worker Django** | Sincronização de links, organizações e notificações com o Guardião Python. Processo separado, sem domínio público. |
+| **FastAPI / Python** | Disponibilidade de links, avaliação de ameaças, central de status e incidentes. |
 | **Cloudflare R2** | Mídia quando habilitado; desenvolvimento usa armazenamento local. |
 | **Resend** | Envio de e-mails quando configurado; desenvolvimento usa console. |
 | **Safe Browsing / Discord** | Integrações opcionais de avaliação de ameaças e alertas da equipe. |
@@ -86,8 +86,8 @@ docker compose exec django python manage.py pm_rls_status --strict
 - **Redis:** o ranking exibido é ordenado diretamente pelo PostgreSQL; sessões têm suporte no banco quando o cache falha. Rebuilds respeitam o escopo global ou institucional.
 - **Guardião:** falhas mantêm alterações na fila para retentativa. Ler um projeto não depende de uma nova verificação bem-sucedida. Sem avaliação de ameaça, o resultado é “não verificado”.
 - **Mídia:** logo e capa são públicas, normalizadas e recebem novas chaves por upload. Não envie conteúdo privado ao bucket público de identidade.
-- **Monitoramento:** Spring consulta páginas e registra incidentes. A sondagem autenticada é um executor opcional, com conta dedicada; seus resultados só entram no painel quando a publicação é configurada.
-- **Segredos:** ficam no ambiente de cada serviço. Chamadas protegidas entre Django e Spring usam token compartilhado e HTTPS em produção.
+- **Monitoramento:** Guardião Python consulta páginas e registra incidentes. A sondagem autenticada é um executor opcional, com conta dedicada; seus resultados só entram no painel quando a publicação é configurada.
+- **Segredos:** ficam no ambiente de cada serviço. Chamadas protegidas entre Django e Guardião Python usam token compartilhado e HTTPS em produção.
 
 </details>
 
@@ -99,11 +99,11 @@ docker compose exec django python manage.py pm_rls_status --strict
 | `plataforma/` · `core/` | Domínio, regras, views, fila, sessões e rankings. |
 | `setup/` | Configuração, rotas e integração dos componentes Django. |
 | `templates/` · `static/` | Interface e identidade visual. |
-| `status_api/` | Serviço Spring, migrations Flyway e painel de status. |
+| `guardian_api/` | Serviço Guardião Python, migrations SQL e painel de status. |
 | `docker/` · `scripts/` | Inicialização local e automação. |
 | `postman/` · `.github/workflows/` | Jornadas HTTP e validação contínua. |
 
-Migrations Django e Flyway são independentes. O release da API aplica Flyway antes da troca do serviço; o worker não executa migrations web. Consulte o [guia operacional da API](../status_api/README.md#operar-em-produção).
+Migrations Django e Guardião são independentes. O release da API aplica os scripts SQL com Python antes da troca do serviço; o worker não executa migrations web. Consulte o [guia operacional da API](../guardian_api/README.md#preparar-produção).
 
 O app Django e suas tabelas usam `plataforma`. Bancos anteriores precisam da [transição coordenada](transicao-plataforma.md) antes do deploy. A agenda usa `plataforma_eventocalendario`.
 
