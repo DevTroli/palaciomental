@@ -31,6 +31,22 @@ Não execute um segundo processador junto ao modo padrão `api`.
 
 ## Release sem Java
 
+### Sondagem institucional
+
+O worker Django sincroniza os domínios das organizações ativas. As páginas de
+entrada são monitoradas automaticamente. A sondagem autenticada publica em
+`POST /v1/guardiao/sondagens`, com o token de serviço e a origem HTTPS exata.
+A API identifica a organização pelo domínio sincronizado nos últimos 10 minutos;
+origens desconhecidas ou vencidas são recusadas. `STATUS_TENANT_PROBE_HOST` não
+é mais utilizada e pode ser removida após o deploy desta alteração.
+
+Para testar jornadas internas, execute `verificar_jornadas_institucionais` por
+organização, com conta dedicada e referências de projeto, programa e turma daquele
+tenant. Cada execução usa `PM_PROBE_USERNAME` e `PM_PROBE_PASSWORD`; não compartilhe
+contas entre organizações. A descoberta de domínios não cria contas nem executa
+login automaticamente. Os resultados ficam separados por organização; se o login
+falhar, as jornadas dependentes não são registradas.
+
 A mesma imagem oferece dois comandos principais:
 
 | Comando | Finalidade |
