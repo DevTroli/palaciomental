@@ -1,9 +1,9 @@
 """Snapshot institucional atômico e sondagens autorizadas."""
 
-import os
 import re
 from datetime import datetime, timezone
 from uuid import UUID
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Response
 from pydantic import BaseModel, Field, StrictBool, field_validator
@@ -51,6 +51,16 @@ class ProbeResult(BaseModel):
     projetos: StrictBool
     programas_e_turmas: StrictBool
 
+    @field_validator('origin')
+    @classmethod
+    def valid_origin(cls, value):
+        uri = urlsplit(value)
+        host = uri.hostname or ''
+        if (not re.fullmatch(r'[a-z0-9-]+(?:\.[a-z0-9-]+)+', host)
+                or value != 'https://' + host):
+            raise ValueError('Informe somente a origem HTTPS do domínio cadastrado')
+        return value
+
 
 def routes(monitor):
     router = APIRouter(prefix='/v1/guardiao')
@@ -69,11 +79,11 @@ def routes(monitor):
 
     @router.post('/sondagens', include_in_schema=False)
     def publish(result: ProbeResult):
-        host = os.environ.get('STATUS_TENANT_PROBE_HOST', '')
-        if not enabled() or not host:
+        if not enabled():
             return Response(status_code=404)
-        if result.origin != 'https://' + host or (not result.login and (result.projetos or result.programas_e_turmas)):
+        if not result.login and (result.projetos or result.programas_e_turmas):
             return Response(status_code=400)
+        host = urlsplit(result.origin).hostname
         with monitor.connect() as connection:
             row = connection.execute('''SELECT organization_id FROM guardiao.monitored_tenants
                 WHERE hostname=%s AND synced_at >= now() - interval '10 minutes' ''', (host,)).fetchone()
