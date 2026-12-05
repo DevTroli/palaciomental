@@ -4,12 +4,12 @@ import asyncio
 import base64
 from datetime import datetime, timedelta, timezone
 import hmac
-import json
 import re
 
 import aiohttp
 
 from guardian_api.threat_hashes import candidates
+from guardian_api.threat_protocol import decode_response
 
 
 def unverified():
@@ -23,7 +23,7 @@ class GoogleTransport:
         self.key = key
 
     async def search(self, prefixes):
-        params = [('alt', 'json'), *[('hashPrefixes', prefix) for prefix in prefixes]]
+        params = [('hashPrefixes', prefix) for prefix in prefixes]
         async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=3), trust_env=False,
                                          cookie_jar=aiohttp.DummyCookieJar()) as session:
             async with session.get('https://safebrowsing.googleapis.com/v5/hashes:search',
@@ -36,7 +36,7 @@ class GoogleTransport:
                     body.extend(chunk)
                     if len(body) > 1048576:
                         raise ValueError('Resposta excedeu o limite')
-                return json.loads(body)
+                return decode_response(bytes(body))
 
 
 def parse_reply(reply, requested):
