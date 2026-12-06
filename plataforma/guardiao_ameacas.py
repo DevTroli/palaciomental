@@ -10,6 +10,7 @@ from django.utils import timezone
 from .guardiao_consulta import consultar_ameacas_detalhes
 from .models import Notification, ProjectLink
 from .rls import system_context
+from .notifications import create_notification
 
 
 def _link_context(link):
@@ -73,7 +74,7 @@ def _save_threat_result(link, detail, checked_at):
     if result == "THREAT" and not notified:
         _path, _organizacao, recipient, contexto = _link_context(link)
         if recipient:
-            Notification.objects.create(
+            create_notification(
                 recipient=recipient, kind="guardiao_ameaca",
                 message=f"Uma verificação apontou possível risco em uma referência de {contexto}. Confira o estado atual dos links."[:280],
                 url=_link_url(link),

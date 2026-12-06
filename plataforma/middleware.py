@@ -45,11 +45,15 @@ class TenantResolutionMiddleware:
         if not request.user.is_authenticated:
             return self._finish(request, redirect_to_login(request.get_full_path(), settings.LOGIN_URL), is_dev_tenant)
 
-        affiliation = MembroOrganizacao.objects.filter(
-            organizacao=organizacao,
-            usuario=request.user,
-            status=MembroOrganizacao.STATUS_ATIVA,
-        ).first()
+        from . import rls
+        # O acesso ao tenant é decidido antes do middleware RLS das views.
+        # Limita esta consulta à organização já resolvida pelo domínio.
+        with rls.rls_context(rls.MODE_TENANT, organizacao.pk, user_id=request.user.pk):
+            affiliation = MembroOrganizacao.objects.filter(
+                organizacao=organizacao,
+                usuario=request.user,
+                status=MembroOrganizacao.STATUS_ATIVA,
+            ).first()
         if affiliation is None:
             return self._finish(
                 request,
@@ -152,5 +156,5 @@ class RowLevelSecurityMiddleware:
         else:
             mode, tenant_id = rls.MODE_GLOBAL, None
 
-        with rls.rls_context(mode, tenant_id):
+        with rls.rls_context(mode, tenant_id, user_id=request.user.pk if request.user.is_authenticated else None):
             return self.get_response(request)
