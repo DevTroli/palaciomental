@@ -5,7 +5,8 @@
 <p align="center">
   <a href="../README.md">Projeto</a> ·
   <a href="matriz-permissoes-e-convite-multi-tenant.md">Permissões</a> ·
-  <a href="../guardian_api/README.md">API FastAPI</a>
+  <a href="../guardian_api/README.md">API e monitoramento</a> ·
+  <a href="../postman/README.md">Testes</a>
 </p>
 
 ## Arquitetura · visão geral
@@ -58,25 +59,65 @@ Uma instalação atende vários ambientes. Cada organização é um **tenant**, 
 
 Compartilhar uma conta não compartilha permissões. O acesso institucional exige organização e afiliação ativas; as [regras por papel](matriz-permissoes-e-convite-multi-tenant.md) continuam valendo dentro do tenant.
 
+## Isolamento · aplicação e banco
+
+O Django valida **papel, autoria e visibilidade**. O PostgreSQL aplica **RLS** para limitar os dados alcançados por consultas que omitam filtros de organização.
+
+| Escopo | Acesso |
+|---|---|
+| 🏛️ Institucional | Dados da organização identificada pelo domínio. |
+| 🌐 Global | Projetos pessoais, próprias afiliações e caixa pessoal. |
+| ⚙️ Interno | Operações administrativas e tarefas autorizadas. |
+| 🔒 Ausente | Acesso negado às tabelas protegidas. |
+
+O middleware define organização e usuário e restaura o contexto ao terminar a requisição.
+
 <details>
-<summary>Isolamento no PostgreSQL · RLS</summary>
+<summary><strong>Cobertura das políticas</strong></summary>
 
-Há duas barreiras: filtros e autorização no Django, seguidos de **Row-Level Security**, que restringe linhas no banco para projetos e eventos da agenda.
+| Dados | Regra |
+|---|---|
+| Projetos e interações | Escopo do projeto, incluindo equipe, comentários, votos, histórico e colaboração. |
+| Agenda | Organização corrente; sem acesso pelo escopo global. |
+| Programas, turmas e grupos | Organização do programa, incluindo participação e convites. |
+| Links e referências | Projeto ou turma de origem. |
+| Vínculos institucionais | Projeto e turma da mesma organização; grupo da mesma turma. |
+| Afiliações e convites | Organização corrente; no global, leitura das próprias afiliações. |
+| Notificações | Destinatário e ambiente; incidentes globais também aparecem no tenant. |
+| Fila do Guardião | Leitura pelo link visível; escrita e pendências de links excluídos pelo fluxo interno. |
 
-| Contexto | Projetos | Agenda |
-|---|---|---|
-| `tenant` | Organização corrente | Organização corrente |
-| `global` | Projetos pessoais | Nenhum evento |
-| `system` | Operação interna explicitamente autorizada | Operação interna explicitamente autorizada |
-| `deny` ou ausente | Nenhuma linha | Nenhuma linha |
+Avisos antigos mantêm o vínculo pelo domínio cadastrado na URL, sem reescrever registros.
 
-O middleware aplica e restaura o contexto. Jobs exigem escopo explícito. RLS não substitui as permissões por autor/destinatário; tabelas filhas ainda dependem dos filtros da aplicação.
+</details>
 
-A proteção é forçada inclusive para a role proprietária das tabelas, mas superusuários e roles `BYPASSRLS` a ignoram. Verifique a role da aplicação:
+<details>
+<summary><strong>Validar, aplicar e reverter</strong></summary>
+
+**Verificar a role de execução:**
 
 ```sh
 docker compose exec django python manage.py pm_rls_status --strict
 ```
+
+| Momento | Ação |
+|---|---|
+| Antes do deploy | Confirmar backup e credenciais de migration. |
+| Aplicação | Executar `python manage.py migrate` com a role de migrations. |
+| Conferência | Executar `pm_rls_status --strict` com a role da aplicação; testar convites, colaboração, referências e caixa de entrada. |
+| Reversão | Coordenar código e banco; executar `python manage.py migrate plataforma 0044` em janela operacional. |
+
+As migrations **0045–0049** adicionam políticas sem excluir ou renomear dados. A reversão retira essa ampliação e mantém o RLS anterior de projetos e agenda. Ensaie aplicação e reversão em banco descartável antes de produção.
+
+</details>
+
+<details>
+<summary><strong>Limites de segurança</strong></summary>
+
+- Permissões por papel, autoria e visibilidade continuam no Django.
+- Organização, domínio e identidade visual são consultados para resolver o ambiente antes do escopo; esses cadastros não devem conter segredos.
+- Superusuários e roles com `BYPASSRLS` ignoram as políticas. Use uma role comum na aplicação.
+- O contexto é definido pela aplicação. Credenciais de banco comprometidas ou execução arbitrária de SQL podem alterá-lo.
+- O token interno do Guardião tem alcance entre organizações e fica somente nos serviços confiáveis.
 
 </details>
 
@@ -105,6 +146,6 @@ docker compose exec django python manage.py pm_rls_status --strict
 
 Migrations Django e Guardião são independentes. O release da API aplica os scripts SQL com Python antes da troca do serviço; o worker não executa migrations web. Consulte o [guia operacional da API](../guardian_api/README.md#preparar-produção).
 
-O app Django e suas tabelas usam `plataforma`. Bancos anteriores precisam da [transição coordenada](transicao-plataforma.md) antes do deploy. A agenda usa `plataforma_eventocalendario`.
+O app Django e suas tabelas usam `plataforma`. Bancos com o identificador antigo exigem transição coordenada antes das migrations.
 
 </details>

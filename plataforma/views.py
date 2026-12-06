@@ -26,6 +26,7 @@ from django.views.decorators.csrf import csrf_exempt
 from .auth_limits import limit_authentication
 from .account_identity import register_account
 from .forms import CollaborationRequestForm, CommentForm, ConviteGrupoForm, ConviteOrganizacaoForm, GrupoForm, IdentidadeOrganizacaoForm, MemberCreationForm, MilestoneForm, ProfileForm, ProgramaInstitucionalForm, ProjectBasicsForm, ProjectContextForm, ProjectDirectionForm, ProjectForm, ProjectLinkFormSet, SolicitacaoGrupoForm, SolicitacaoTurmaForm, TurmaForm, TurmaReferenciaForm
+from .notifications import create_notification
 from .models import CollaborationRequest, ConviteGrupo, ConviteOrganizacao, Grupo, IdentidadeOrganizacao, MemberProfile, MembroOrganizacao, MembroGrupo, MembroTurma, Notification, Organizacao, ProgramaInstitucional, Project, ProjectComment, ProjectLink, ProjectMember, ProjectMilestone, ProjectVote, SolicitacaoGrupo, SolicitacaoTurma, Turma, VinculoProjetoInstitucional
 from .services import emitir_convite_organizacao, papeis_convidaveis
 from .validators import CORES_SEMANTICAS
@@ -430,7 +431,7 @@ def _usuario_tem_grupo_ativo_na_turma(usuario, turma, *, excluir_grupo=None):
 
 def _notificar(usuario, kind, message, url):
     if usuario and usuario.pk:
-        Notification.objects.create(recipient=usuario, kind=kind, message=message[:280], url=url)
+        create_notification(recipient=usuario, kind=kind, message=message[:280], url=url)
 
 
 def _is_active_group_representative(request, group):
@@ -1409,7 +1410,7 @@ def request_collaboration(request, pk):
     if form.is_valid():
         collaboration, created = CollaborationRequest.objects.get_or_create(project=project, requester=request.user, defaults={"message": form.cleaned_data["message"]})
         if created:
-            Notification.objects.create(recipient=project.owner, kind="collaboration_request", message=f"{request.user.get_username()} quer colaborar em {project.title}.", url=project_notification_url(request, project))
+            create_notification(recipient=project.owner, kind="collaboration_request", message=f"{request.user.get_username()} quer colaborar em {project.title}.", url=project_notification_url(request, project))
     return redirect("plataforma:project_detail", pk=pk)
 
 
@@ -1434,7 +1435,7 @@ def decide_collaboration(request, request_id):
         ).exists():
             return JsonResponse({"detail": "O solicitante não possui afiliação ativa neste ambiente."}, status=403)
         ProjectMember.objects.get_or_create(project=collaboration.project, user=collaboration.requester, defaults={"role": "Colaborador"})
-    Notification.objects.create(recipient=requester, kind="collaboration_decision", message=f"Seu pedido para {project_title} foi {status_label}.", url=project_notification_url(request, collaboration.project))
+    create_notification(recipient=requester, kind="collaboration_decision", message=f"Seu pedido para {project_title} foi {status_label}.", url=project_notification_url(request, collaboration.project))
     collaboration.delete()
     return redirect("plataforma:project_detail", pk=collaboration.project_id)
 

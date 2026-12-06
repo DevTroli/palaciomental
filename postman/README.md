@@ -4,8 +4,10 @@
 
 <p align="center">
   <a href="../README.md">Projeto</a> ·
-  <a href="https://go.postman.co/workspace/93cde965-fda5-4c07-b79b-7966778b859e">Workspace Postman</a> ·
-  <a href="../.github/workflows/postman.yml">Automação</a>
+  <a href="../docs/arquitetura-multi-tenant-rls.md">Arquitetura</a> ·
+  <a href="../docs/matriz-permissoes-e-convite-multi-tenant.md">Permissões</a> ·
+  <a href="../guardian_api/README.md">API e monitoramento</a> ·
+  <a href="https://go.postman.co/workspace/93cde965-fda5-4c07-b79b-7966778b859e">Workspace</a>
 </p>
 
 ## Jornadas de teste · CAMPPG

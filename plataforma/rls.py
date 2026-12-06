@@ -34,8 +34,21 @@ MODE_SYSTEM = "system"
 MODE_DENY = "deny"
 VALID_MODES = {MODE_TENANT, MODE_GLOBAL, MODE_SYSTEM, MODE_DENY}
 
-# Tabelas protegidas por RLS nesta primeira etapa (RLS mínima).
-PROTECTED_TABLES = ('"plataforma_project"', '"plataforma_eventocalendario"')
+# Catálogo verificado por pm_rls_status e pelos testes PostgreSQL.
+PROTECTED_TABLES = (
+    '"plataforma_notification"',
+    '"plataforma_guardiaolinkpendente"',
+    '"plataforma_project"', '"plataforma_eventocalendario"',
+    '"plataforma_projectmember"', '"plataforma_projectcomment"',
+    '"plataforma_projectvote"', '"plataforma_projectmilestone"',
+    '"plataforma_collaborationrequest"',
+    '"plataforma_programainstitucional"', '"plataforma_turma"', '"plataforma_grupo"',
+    '"plataforma_membroturma"', '"plataforma_solicitacaoturma"',
+    '"plataforma_membrogrupo"', '"plataforma_solicitacaogrupo"',
+    '"plataforma_convitegrupo"', '"plataforma_projectlink"',
+    '"plataforma_vinculoprojetoinstitucional"',
+    '"plataforma_membroorganizacao"', '"plataforma_conviteorganizacao"',
+)
 
 
 def _is_postgres(conn=None):
@@ -47,7 +60,7 @@ def default_mode():
     return mode if mode in VALID_MODES else MODE_DENY
 
 
-def _apply(conn, mode, tenant_id):
+def _apply(conn, mode, tenant_id, user_id=None):
     if mode not in VALID_MODES:
         mode = MODE_DENY
     tenant_value = str(tenant_id) if (mode == MODE_TENANT and tenant_id) else ""
@@ -55,8 +68,9 @@ def _apply(conn, mode, tenant_id):
         mode = MODE_DENY
     with conn.cursor() as cursor:
         cursor.execute(
-            "SELECT set_config('app.rls_mode', %s, false), set_config('app.tenant_id', %s, false)",
-            [mode, tenant_value],
+            "SELECT set_config('app.rls_mode', %s, false), set_config('app.tenant_id', %s, false), "
+            "set_config('app.user_id', %s, false)",
+            [mode, tenant_value, str(user_id) if user_id else ""],
         )
 
 
@@ -72,19 +86,22 @@ def current_context():
 
 
 @contextmanager
-def rls_context(mode, tenant_id=None):
+def rls_context(mode, tenant_id=None, *, user_id=None):
     """Aplica um escopo de RLS e restaura o anterior ao sair."""
     if not _is_postgres():
         yield
         return
     previous_mode, previous_tenant = current_context()
-    _apply(connection, mode, tenant_id)
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT coalesce(current_setting('app.user_id', true), '')")
+        previous_user = cursor.fetchone()[0]
+    _apply(connection, mode, tenant_id, user_id)
     try:
         yield
     finally:
         # Se a conexão foi fechada no meio do caminho, a próxima recebe o padrão.
         if connection.connection is not None:
-            _apply(connection, previous_mode or default_mode(), previous_tenant)
+            _apply(connection, previous_mode or default_mode(), previous_tenant, previous_user)
 
 
 def system_context():

@@ -5,7 +5,8 @@
 <p align="center">
   <a href="../README.md">Projeto</a> ·
   <a href="arquitetura-multi-tenant-rls.md">Arquitetura</a> ·
-  <a href="../postman/README.md">Jornadas de teste</a>
+  <a href="../guardian_api/README.md">API e monitoramento</a> ·
+  <a href="../postman/README.md">Testes</a>
 </p>
 
 ## Permissões · quem pode fazer o quê

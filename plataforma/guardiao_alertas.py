@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from .models import DominioOrganizacao, MembroOrganizacao, Notification, Organizacao
+from .rls import system_context
 
 logger = logging.getLogger(__name__)
 JORNADAS = {
@@ -80,7 +81,7 @@ def _criar_notificacoes(event, event_id, journey, organization, status_url):
     kind = "status_incident_tenant" if organization else "status_incident_global"
     message = (f"Uma falha prolongada afetou {JORNADAS[journey]}. "
                + ("O serviço já foi recuperado." if event.get("recoveredAt") else "Acompanhe o status para novidades."))
-    with transaction.atomic():
+    with transaction.atomic(), system_context():
         batch = []
         for user_id in users.values_list("pk", flat=True).iterator(chunk_size=500):
             batch.append(Notification(recipient_id=user_id, kind=kind, message=message, url=status_url,
