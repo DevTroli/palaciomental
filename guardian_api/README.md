@@ -1,4 +1,15 @@
-# Guardião de Contexto
+<p align="center">
+  <img src="../docs/assets/palacio-mental-banner.svg" alt="Palácio Mental" width="100%">
+</p>
+
+<p align="center">
+  <a href="../README.md">Projeto</a> ·
+  <a href="../docs/arquitetura-multi-tenant-rls.md">Arquitetura</a> ·
+  <a href="../docs/matriz-permissoes-e-convite-multi-tenant.md">Permissões</a> ·
+  <a href="../postman/README.md">Testes</a>
+</p>
+
+## API · Guardião de Contexto
 
 API Python independente do Django para verificar links e publicar a saúde do serviço.
 A API, o processamento e as migrations executam em Python. O deploy requer a configuração abaixo.

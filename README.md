@@ -28,7 +28,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-O exemplo contém 8 variáveis de credenciais e banco. O script preenche os segredos
+O exemplo contém 7 variáveis de credenciais e banco. O script preenche os segredos
 e a conexão sem substituir valores já configurados. O Compose define os padrões
 locais, incluindo e-mail no console e monitoramento desligado. Se já possui `.env`,
 preserve-o; não copie o exemplo por cima dele.
@@ -82,7 +82,7 @@ Django atende os espaços pessoal e institucional. **PostgreSQL com RLS** manté
 
 - O script preenche segredos vazios no `.env` e preserva credenciais existentes. Não versione esse arquivo.
 - O Compose inicia PostgreSQL, Redis, Django, API, migrations e worker. E-mails vão para o console; mídia fica local. R2, Resend e Safe Browsing são integrações opcionais no desenvolvimento.
-- O boot aplica migrations. Após alterações de schema com o servidor já aberto, execute `docker compose exec django python manage.py migrate`. Bancos anteriores à troca do identificador do app seguem a [transição para plataforma](docs/transicao-plataforma.md).
+- O boot aplica migrations. Após alterações de schema com o servidor já aberto, execute `docker compose exec django python manage.py migrate`. Bancos anteriores à troca do identificador do app exigem transição coordenada antes das migrations.
 - `/saude` verifica resposta do Django; `/pronto` verifica banco e migrations.
 - Com `DJANGO_DEBUG=True`, `/?tenant=slug` permite selecionar o tenant local. Remova o cookie `pm_dev_tenant` para limpar a seleção.
 - `docker compose down` preserva os volumes. A opção `-v` apaga os dados locais.
