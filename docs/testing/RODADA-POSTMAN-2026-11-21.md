@@ -1,3 +1,5 @@
+> Registro histórico de 21/11/2026. Para execução e cobertura atuais, consulte o [guia Postman](../../postman/README.md). Os comandos e caminhos abaixo descrevem aquela rodada.
+
 # Rodada institucional — 2026-11-21
 
 ## Origem das evidências
