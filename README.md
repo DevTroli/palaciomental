@@ -15,7 +15,7 @@ O **Palácio Mental** reúne o contexto de um projeto: propósito, referências,
 |---|---|---|
 | Registrar ideias, links e marcos de evolução. | Encontrar projetos, comentar e solicitar participação. | Reunir programas, turmas, grupos e atividades. |
 
-No fluxo institucional, o gestor organiza programas e turmas; alunos formam grupos e desenvolvem projetos. Professores orientam as turmas e disponibilizam materiais de apoio.
+No fluxo institucional, o gestor organiza programas e turmas; alunos formam grupos e desenvolvem projetos. Professores orientam as turmas e disponibilizam materiais de apoio. Veja a [comparação entre uso pessoal e institucional](docs/global-e-organizacoes.md).
 
 ## Executar
 

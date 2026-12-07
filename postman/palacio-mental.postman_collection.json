@@ -243,8 +243,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Formulário abre\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Formulário oferece vínculo com turma\", () => pm.expect(pm.response.text()).to.include('name=\"tipo_projeto\"'));",
+                  "pm.test(\"Formulário abre · Formulário oferece vínculo com turma\", () => { pm.response.to.have.status(200); pm.expect(pm.response.text()).to.include('name=\"tipo_projeto\"'); });",
                   "const match = pm.response.text().match(/name=[\"']csrfmiddlewaretoken[\"'][^>]*value=[\"']([^\"']+)/);",
                   "pm.test(\"CSRF presente\", () => pm.expect(match).not.to.equal(null));",
                   "if (!match) pm.execution.setNextRequest(\"10.15 · Excluir projeto de teste\"); else pm.variables.set(\"csrf_tenant_a\", match[1]);"
@@ -309,8 +308,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Membro recebe 403 na identidade institucional\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"Resposta explica a restrição\", () => pm.expect(pm.response.json().detail).to.be.a(\"string\"));"
+                  "pm.test(\"Membro recebe 403 na identidade institucional · Resposta explica a restrição\", () => { pm.response.to.have.status(403); pm.expect(pm.response.json().detail).to.be.a(\"string\"); });"
                 ]
               }
             }
@@ -689,8 +687,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Projeto institucional não existe no escopo global\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"Título não vazou\", () => pm.expect(pm.response.text()).not.to.include(pm.variables.get(\"titulo_inst\")));"
+                  "pm.test(\"Projeto institucional não existe no escopo global · Título não vazou\", () => { pm.response.to.have.status(404); pm.expect(pm.response.text()).not.to.include(pm.variables.get(\"titulo_inst\")); });"
                 ]
               }
             }
@@ -752,8 +749,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Subdomínio sem organização responde 404\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"Sem queda para o ambiente global\", () => pm.expect(pm.response.text()).to.include(\"Ambiente institucional não encontrado\"));"
+                  "pm.test(\"Subdomínio sem organização responde 404 · Sem queda para o ambiente global\", () => { pm.response.to.have.status(404); pm.expect(pm.response.text()).to.include(\"Ambiente institucional não encontrado\"); });"
                 ]
               }
             }
@@ -974,8 +970,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Afiliado de B não encontra projeto de A\", () => pm.response.to.have.status(404));",
-                  "pm.test(\"Título não vazou\", () => pm.expect(pm.response.text()).not.to.include(pm.variables.get(\"titulo_inst\")));"
+                  "pm.test(\"Afiliado de B não encontra projeto de A · Título não vazou\", () => { pm.response.to.have.status(404); pm.expect(pm.response.text()).not.to.include(pm.variables.get(\"titulo_inst\")); });"
                 ]
               }
             }

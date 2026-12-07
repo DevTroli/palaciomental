@@ -884,8 +884,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Busca abre\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Projeto encontrado\", () => pm.expect(pm.response.text()).to.include(pm.variables.get(\"titulo\")));"
+                  "pm.test(\"Busca abre · Projeto encontrado\", () => { pm.response.to.have.status(200); pm.expect(pm.response.text()).to.include(pm.variables.get(\"titulo\")); });"
                 ]
               }
             }
@@ -1612,8 +1611,7 @@
                   "const team = cards.find(section => /<span[^>]*>\\s*Equipe\\s*<\\/span>/.test(section)) || \"\";",
                   "const members = team.match(/<p\\b[^>]*class=[\"'][^\"']*team-member[^\"']*[\"'][^>]*>[\\s\\S]*?<\\/p>/gi) || [];",
                   "const display = pm.environment.get(\"colab_display_name\") || pm.environment.get(\"colab_username\");",
-                  "pm.test(\"Colaborador presente na equipe, não só nos comentários\", () => pm.expect(members.some(member => member.includes(display) && member.includes(\"Colaborador\"))).to.eql(true));",
-                  "pm.test(\"Pedido aceito deixou de estar pendente\", () => pm.expect(html).not.to.include(\"/colaboracoes/\" + pm.variables.get(\"request_id\") + \"/decidir/\"));"
+                  "pm.test(\"Colaborador presente na equipe, não só nos comentários · Pedido aceito deixou de estar pendente\", () => { pm.expect(members.some(member => member.includes(display) && member.includes(\"Colaborador\"))).to.eql(true); pm.expect(html).not.to.include(\"/colaboracoes/\" + pm.variables.get(\"request_id\") + \"/decidir/\"); });"
                 ]
               }
             }

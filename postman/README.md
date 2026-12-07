@@ -12,7 +12,7 @@
 
 ## Jornadas de teste · CAMPPG
 
-Execute as jornadas no **Postman web**. Os JSONs são cópias para revisão e recuperação.
+Execute no **Postman web, Postman CLI ou Newman**. Os JSONs versionados permitem revisão e execução local; o workflow manual usa as coleções publicadas no workspace.
 
 | Jornada | Fluxo | Environment |
 |---|---|---|
@@ -62,6 +62,24 @@ Execute a coleção inteira no destino autorizado, com uma iteração e atraso d
 
 O environment aponta para `https://api.palaciomental.com.br`, com escrita autorizada somente nesse hostname. A rodada cria uma referência temporária na API de produção. Para desenvolvimento, use `http://localhost:8080`. A rodada gera um ID alto aleatório e remove a referência ao terminar. Se interromper, confira `pm_test_link_id` e conclua a exclusão antes de limpar essa variável.
 
+## CLI e Newman
+
+Use um environment privado preenchido, fora do Git:
+
+```sh
+postman collection run postman/palacio-mental-institucional.postman_collection.json -e /caminho/ambiente-privado.json --delay-request 300
+newman run postman/palacio-mental-institucional.postman_collection.json -e /caminho/ambiente-privado.json --delay-request 300
+```
+
+| Coleção | Requisições | Finalidade |
+|---|---:|---|
+| Gestor e aluno | 29 | Programa, turma, grupo e projeto, com limpeza. |
+| Colaboração | 23 | Dois membros, comentário, voto, pedido e aceite. |
+| Jornadas do MVP | 15 | Contexto persistido, permissões e isolamento HTTP. |
+| API Guardião | 5 | Fila, resultado, URL inválida e remoção. |
+
+São **72 requisições**: logins, obtenção de CSRF e limpeza fazem parte das jornadas. Verificações consecutivas foram agrupadas sem retirar asserções. Postman cobre o comportamento HTTP; RLS sem filtros é validado pela suíte PostgreSQL do Django.
+
 ## Executar pelo GitHub
 
 Em **Actions → Postman · Jornadas do MVP → Run workflow**, selecione `main` e autorize os dados de teste. A execução manual roda as três coleções da web e publica resultados no Postman.
@@ -87,4 +105,4 @@ O aluno também atua como membro e autor. Atualize contas e IDs no secret. Envir
 
 Exporte em **Collection v2.1** para os JSONs desta pasta. Mantenha credenciais vazias nos environments; não versione senhas, cookies ou tokens.
 
-O CI manual usa a versão da web. Ao recriar uma coleção, atualize seu ID em [run_postman_cloud.py](../tools/run_postman_cloud.py). PRs e pushes testam apenas a automação local, sem acessar o CAMPPG.
+Após alterar os JSONs, importe as coleções no workspace e confirme os IDs antes de executar o CI. A publicação não é automática. O CI manual usa a versão da web. Ao recriar uma coleção, atualize seu ID em [run_postman_cloud.py](../tools/run_postman_cloud.py). PRs e pushes testam apenas a automação local, sem acessar o CAMPPG.

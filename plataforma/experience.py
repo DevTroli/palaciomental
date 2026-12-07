@@ -34,20 +34,13 @@ from .profile_updates import save_profile
 from .agenda import visible_events
 from .decorators import tenant_required
 
-# Rótulos e progresso usados apenas na apresentação do dashboard.
+# Rótulos usados apenas na apresentação do dashboard.
 # O modelo mantém os status canônicos (ideia, ativo, pausado, concluido).
 STATUS_ROTULO = {
     Project.STATUS_IDEA: "Em planejamento",
     Project.STATUS_ACTIVE: "Em desenvolvimento",
     Project.STATUS_PAUSED: "Pausado",
     Project.STATUS_DONE: "Concluído",
-}
-
-STATUS_PROGRESSO = {
-    Project.STATUS_IDEA: 20,
-    Project.STATUS_ACTIVE: 60,
-    Project.STATUS_PAUSED: 40,
-    Project.STATUS_DONE: 100,
 }
 
 STATUS_GRUPO = {
@@ -96,7 +89,6 @@ def _nome_usuario(usuario):
 def _decorar_projetos(projetos):
     for projeto in projetos:
         projeto.rotulo_status = STATUS_ROTULO.get(projeto.status, projeto.get_status_display())
-        projeto.progresso = STATUS_PROGRESSO.get(projeto.status, 0)
         projeto.grupo = STATUS_GRUPO.get(projeto.status, "andamento")
         projeto.inicial = (projeto.title or "?")[:1].upper()
     return projetos

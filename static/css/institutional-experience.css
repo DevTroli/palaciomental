@@ -1735,34 +1735,6 @@
 
 .camp-myproject-members .camp-icon { width: 13px; height: 13px; }
 
-.camp-myproject-progress {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-}
-
-.camp-progress-label { color: var(--camp-ink); font-size: 11.5px; font-weight: 800; }
-
-.camp-progress-track {
-  width: 100%;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #e9eff7;
-}
-
-.camp-progress-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #5b9bff, var(--camp-blue));
-}
-
-.fill--ideia { background: linear-gradient(90deg, #63d69a, var(--camp-green)); }
-.fill--pausado { background: linear-gradient(90deg, #f7c46b, var(--camp-amber)); }
-.fill--concluido { background: linear-gradient(90deg, #9a83ff, var(--camp-purple)); }
-
 .camp-tab-empty { margin: 18px 0 4px; color: var(--camp-muted); font-size: 12.5px; text-align: center; }
 
 /* ── CTA de colaboração ─────────────────────────────────────────────── */
@@ -2169,17 +2141,6 @@
 
 .camp-activity-meta span { display: inline-flex; align-items: center; gap: 5px; }
 .camp-activity-meta .camp-icon { width: 13px; height: 13px; }
-
-.camp-activity-progress,
-.camp-own-progress {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 2px;
-}
-
-.camp-activity-progress .camp-progress-track,
-.camp-own-progress .camp-progress-track { flex: 1; }
 
 /* Meus projetos */
 .camp-inline-link {
@@ -3902,15 +3863,6 @@ img.camp-profile-avatar-xl {
 
   :is(.camp-myproject-icon):where(*):where(*){ width: 40px; height: 40px; }
 
-  :is(.camp-myproject-progress):where(*):where(*){
-    grid-column: 2;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  :is(.camp-progress-track):where(*):where(*){ flex: 1; max-width: 180px; }
   :is(.camp-footer):where(*):where(*){ flex-direction: column; align-items: flex-start; }
 
   :is(.camp-profile-hero):where(*):where(*){ flex-direction: column; align-items: flex-start; }
