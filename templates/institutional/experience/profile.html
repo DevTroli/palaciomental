@@ -318,12 +318,6 @@
                       <span>Projeto de {{ inscricao.project.owner.get_full_name|default:inscricao.project.owner.username }}</span>
                       <span>Inscrito em {{ inscricao.joined_at|date:"d/m/Y" }}</span>
                     </div>
-                    <div class="camp-activity-progress">
-                      <span class="camp-progress-label">{{ inscricao.project.progresso }}%</span>
-                      <span class="camp-progress-track" aria-hidden="true">
-                        <span class="camp-progress-fill fill--{{ inscricao.project.status }}" style="width: {{ inscricao.project.progresso }}%"></span>
-                      </span>
-                    </div>
                     <div class="camp-activity-actions">
                       <form method="post" action="{% url 'plataforma:leave_collaboration' inscricao.project.pk %}" data-confirm="Sair da colaboração do projeto “{{ inscricao.project.title }}”?">
                         {% csrf_token %}
